@@ -25,11 +25,16 @@ first open with no clicks required.
   The full 49-hour corridor series is precomputed in one backend response,
   so the slider updates instantly with no refetching.
 
-## Screenshots
+## Screens
 
-| Plan a Route | Route Comparison | Weather Map |
-|---|---|---|
-| ![Plan a Route](screenshots/01-plan-a-route.png) | ![Route Comparison](screenshots/02-route-comparison.png) | ![Weather Map](screenshots/03-weather-map.png) |
+- **Dashboard** — route and trip stats from your real searches in this browser
+- **Plan a Route** — origin, destination, departure time and load weight, with the risk and load rules shown beside the form
+- **Route Comparison** — three route cards, the recommended route with its reason, map with risk-coloured checkpoints, and a checkpoint table
+- **Weather Map** — 0–48 hour heatmap slider along the trip corridor
+- **Trip History** — past searches with search and date filter
+- **Settings** — default checkpoint spacing and heatmap default, saved in the browser
+
+A 5–10 minute Loom walkthrough of all six screens accompanies the submission.
 
 ## Stack
 
