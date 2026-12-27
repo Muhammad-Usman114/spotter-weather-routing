@@ -166,10 +166,6 @@ export default function HistoryView({ history, onViewTrip, onPlanRoute, loadingT
         </Paper>
       )}
 
-      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 2 }}>
-        History is stored locally in your browser (latest 20 trips). View Details re-runs the plan
-        so the weather forecast is fresh.
-      </Typography>
     </Box>
   );
 }
