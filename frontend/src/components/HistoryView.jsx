@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
   Box,
   Button,
+  CircularProgress,
   InputAdornment,
   MenuItem,
   Paper,
@@ -25,7 +26,7 @@ const RANGES = [
   { value: "all", label: "All Time", days: null },
 ];
 
-export default function HistoryView({ history, onViewTrip, onPlanRoute, loading }) {
+export default function HistoryView({ history, onViewTrip, onPlanRoute, loadingTripId }) {
   const [query, setQuery] = useState("");
   const [range, setRange] = useState("30");
 
@@ -129,11 +130,23 @@ export default function HistoryView({ history, onViewTrip, onPlanRoute, loading 
                       <Button
                         size="small"
                         variant="contained"
-                        disabled={loading}
+                        disabled={loadingTripId === trip.id}
                         onClick={() => onViewTrip(trip)}
-                        sx={{ bgcolor: "#06303a", "&:hover": { bgcolor: "#0a5a6e" }, borderRadius: 5, px: 2 }}
+                        startIcon={
+                          loadingTripId === trip.id ? (
+                            <CircularProgress size={14} color="inherit" />
+                          ) : undefined
+                        }
+                        sx={{
+                          bgcolor: "#06303a",
+                          "&:hover": { bgcolor: "#0a5a6e" },
+                          borderRadius: 5,
+                          px: 2,
+                          minWidth: 132,
+                          whiteSpace: "nowrap",
+                        }}
                       >
-                        View Details
+                        {loadingTripId === trip.id ? "Loading…" : "View Details"}
                       </Button>
                     </TableCell>
                   </TableRow>

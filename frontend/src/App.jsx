@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   Avatar,
   Box,
@@ -59,7 +59,9 @@ export default function App() {
   const [heatHour, setHeatHour] = useState(0);
   const [showHeat, setShowHeat] = useState(() => loadSettings().heatmapDefault);
   const [loading, setLoading] = useState(false);
+  const [loadingTripId, setLoadingTripId] = useState(null);
   const [error, setError] = useState(null);
+  const latestPlanRequestRef = useRef(0);
 
   const navigate = useCallback((next) => {
     setView(next);
@@ -68,7 +70,9 @@ export default function App() {
   }, []);
 
   const runPlan = useCallback(
-    async (requestForm, { goToComparison = true } = {}) => {
+    async (requestForm, { goToComparison = true, tripId = null } = {}) => {
+      const requestId = latestPlanRequestRef.current + 1;
+      latestPlanRequestRef.current = requestId;
       const payload = {
         origin: requestForm.origin.trim(),
         destination: requestForm.destination.trim(),
@@ -78,9 +82,13 @@ export default function App() {
           requestForm.spacing === "auto" ? null : Number(requestForm.spacing),
       };
       setLoading(true);
+      setLoadingTripId(tripId);
       setError(null);
       try {
         const result = await planTrip(payload);
+        // If the user clicked another trip while this request was running,
+        // only the newest request may update the screen or history.
+        if (latestPlanRequestRef.current !== requestId) return null;
         setPlan(result);
         setSelectedRouteId(result.recommended_route_id);
         setHeatHour(0);
@@ -88,10 +96,13 @@ export default function App() {
         if (goToComparison) navigate("comparison");
         return result;
       } catch (err) {
-        setError(err.message);
+        if (latestPlanRequestRef.current === requestId) setError(err.message);
         return null;
       } finally {
-        setLoading(false);
+        if (latestPlanRequestRef.current === requestId) {
+          setLoading(false);
+          setLoadingTripId(null);
+        }
       }
     },
     [navigate]
@@ -115,7 +126,7 @@ export default function App() {
       spacing: trip.spacing == null ? "auto" : String(trip.spacing),
     };
     setForm(nextForm);
-    runPlan(nextForm, { goToComparison: true });
+    runPlan(nextForm, { goToComparison: true, tripId: trip.id });
   };
 
   const sidebar = <Sidebar view={view} onNavigate={navigate} />;
@@ -214,7 +225,7 @@ export default function App() {
             />
           )}
           {view === "history" && (
-            <HistoryView history={history} onViewTrip={viewTrip} onPlanRoute={() => navigate("plan")} loading={loading} />
+            <HistoryView history={history} onViewTrip={viewTrip} onPlanRoute={() => navigate("plan")} loadingTripId={loadingTripId} />
           )}
           {view === "settings" && <SettingsView settings={settings} onChange={handleSettings} />}
 
