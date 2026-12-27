@@ -52,6 +52,23 @@ CORS_ALLOWED_ORIGINS = [
     if o.strip()
 ]
 
+# The React frontend is deployed as its own Vercel project, so allow any
+# *.vercel.app origin (production + preview URLs) unless overridden.
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://[a-z0-9-]+\.vercel\.app$",
+]
+
+# CSRF: the API is sessionless (no auth/cookies), but trust the frontend
+# origins anyway so any future form POST from the deployed app works.
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://*.vercel.app,http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if o.strip()
+]
+
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_AUTHENTICATION_CLASSES": [],
