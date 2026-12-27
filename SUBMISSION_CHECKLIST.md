@@ -21,8 +21,11 @@ video, hosted version. Do these in order.
       Dockerfile. No Vercel/Netlify account needed, do not create one.
       Wait for the first deploy, then open
       `https://<service>.onrender.com/api/health/` and confirm `{"status":"ok"}`.
-- [ ] Open the hosted link in incognito: Dashboard should load, Chicago → Denver runs automatically,
-      and Plan a Route / Route Comparison (3 routes) / Weather Map
+- [ ] Open the hosted link in incognito: Dashboard should load with an
+      honest empty state, Plan a Route origin/destination start empty and
+      show city suggestions as you type (try "Chic" and "Denv", pick from
+      the dropdown, Find Routes should give 3 routes), and
+      Route Comparison / Weather Map
       (heatmap slider) / Trip History / Settings all open from the sidebar.
       Truck images on Dashboard and in the sidebar must be visible.
       (First load after idle can take ~30–60s on Render free tier.)

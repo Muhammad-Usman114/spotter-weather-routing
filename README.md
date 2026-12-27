@@ -4,13 +4,14 @@ A React + Django web app that helps a truck driver choose the safest route
 based on **forecast weather at the truck's estimated arrival time, load
 weight, and travel time**.
 
-Built by **Muhammad Usman** as a Full Stack Developer assessment. The demo
-loads a Chicago → Denver trip automatically, so the hosted page is alive on
-first open with no clicks required.
+Built by **Muhammad Usman** as a Full Stack Developer assessment. Origin and
+destination start empty; start typing a city name and pick from the
+autocomplete suggestions (or type the full place name), then Find Routes.
 
 ## What it does
 
-- Enter origin, destination, departure date/time and load weight.
+- Enter origin and destination (city autocomplete suggestions as you type),
+  departure date/time and load weight.
 - Generates **3 route options** from a routing API (OSRM alternatives, plus a
   via-waypoint request when OSRM returns fewer than three distinct routes).
 - Samples **checkpoints every 10 / 25 / 50 miles** (auto by trip length,
@@ -84,6 +85,9 @@ threshold boundary is unit-tested in isolation.
 ### API
 
 - `GET /api/health/` → `{"status": "ok", ...}`
+- `GET /api/suggest/?q=Chic` → city autocomplete suggestions
+  (`{suggestions: [{label, name, admin1, country, lat, lng}]}`; empty list
+  for short queries or upstream failure, never an error)
 - `POST /api/plan/` with
   `{origin, destination, departure (ISO 8601), load_weight_lb, checkpoint_spacing_miles?}`
   → origin/destination, ranked routes (geometry, checkpoints with ETA +

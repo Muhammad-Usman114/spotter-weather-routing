@@ -1,6 +1,6 @@
 # Loom walkthrough script (5–10 minutes)
 
-Record with the hosted app open on the **Dashboard**, Chicago → Denver already loaded automatically. Use the left sidebar to move between Dashboard, Plan a Route, Route Comparison, Weather Map, Trip History and Settings as the script says. Speak
+Record with the hosted app open on the **Dashboard** (origin and destination start empty; you will type the demo trip live). Use the left sidebar to move between Dashboard, Plan a Route, Route Comparison, Weather Map, Trip History and Settings as the script says. Speak
 slowly and simply. Total target: about 7 minutes. You do not need to read
 word for word — follow the points.
 
@@ -23,11 +23,13 @@ based on the weather the truck will actually meet on the way."
 
 ## 1:10–1:40 — The demo trip
 
-- Point at the form: Chicago to Denver, departure tomorrow 8 AM, load
-  42,000 pounds.
-- "The app loads this trip automatically so you can see it working
-  immediately."
-- Point at the three route cards: distance, drive time, arrival, average
+- Type "Chic" in Origin and pick "Chicago, Illinois, United States" from
+  the suggestions; type "Denv" in Destination and pick Denver the same way.
+  Departure is tomorrow 8 AM and load is 42,000 pounds by default.
+- "Origin and destination start empty, and city suggestions appear as I
+  type. I will plan Chicago to Denver."
+- Click Find Routes, wait for the comparison, then point at the three
+  route cards: distance, drive time, arrival, average
   risk, and the coloured bar showing miles by risk level.
 - "Route 1 is recommended, and the app explains why. Here the risk is tied,
   so the shorter travel time wins. If one route had fewer severe-weather
@@ -75,8 +77,8 @@ based on the weather the truck will actually meet on the way."
 - "The risk logic is a pure module with no network code, so I could test
   every threshold boundary: 25, 35, 45, 55 miles per hour, the rain and snow
   limits, and both load rules including exactly 30,000 and 40,000 pounds."
-- Run or show the test result: 26 tests passing.
-- "Routing comes from OSRM and weather from Open-Meteo. Both are free and
+- Run or show the test result: 29 tests passing.
+- "Routing comes from OSRM, weather and city suggestions from Open-Meteo. Both are free and
   need no API key, and units are requested in miles per hour and inches to
   match the brief exactly."
 
@@ -90,6 +92,12 @@ based on the weather the truck will actually meet on the way."
 
 ## Recording tips
 
+- IMPORTANT free-plan limit: Loom Starter (free) stops each recording at
+  5 minutes, which is too short for this script. New Loom workspaces get a
+  14-day Business + AI trial with no card required and no recording length
+  limit — start that trial before recording, and do NOT add a payment
+  method, so it simply downgrades to free afterwards with no charge.
+  Before recording, confirm the timer does not show a 5:00 countdown.
 - Record at 1080p if possible, browser zoom 100%, close other tabs.
 - Do one practice run; if you make a small mistake, keep going.
 - Check the hosted link opens and loads before recording (free hosting can

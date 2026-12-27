@@ -198,6 +198,57 @@ class GeoTests(SimpleTestCase):
         self.assertEqual(out[-1], [round(coords[-1][0], 5), round(coords[-1][1], 5)])
 
 
+class SuggestTests(SimpleTestCase):
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.client = APIClient()
+
+    def test_empty_and_short_query_return_empty_list(self):
+        for q in ("", "C"):
+            resp = self.client.get("/api/suggest/", {"q": q})
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.json(), {"suggestions": []})
+
+    def test_parses_geocoding_results_into_labels(self):
+        payload = {
+            "results": [
+                {
+                    "name": "Chicago",
+                    "admin1": "Illinois",
+                    "country": "United States",
+                    "latitude": 41.85003,
+                    "longitude": -87.65005,
+                },
+                {  # duplicate label is dropped
+                    "name": "Chicago",
+                    "admin1": "Illinois",
+                    "country": "United States",
+                    "latitude": 41.85,
+                    "longitude": -87.65,
+                },
+                {"name": "Nowhere"},  # no coordinates is dropped
+            ]
+        }
+        with patch("routing.services._get_json", return_value=payload):
+            resp = self.client.get("/api/suggest/", {"q": "Chic"})
+        self.assertEqual(resp.status_code, 200)
+        suggestions = resp.json()["suggestions"]
+        self.assertEqual(len(suggestions), 1)
+        self.assertEqual(suggestions[0]["label"], "Chicago, Illinois, United States")
+        self.assertAlmostEqual(suggestions[0]["lat"], 41.85003)
+        self.assertAlmostEqual(suggestions[0]["lng"], -87.65005)
+
+    def test_upstream_failure_is_empty_list_not_error(self):
+        from routing.services import UpstreamError
+
+        with patch("routing.services._get_json", side_effect=UpstreamError("down")):
+            resp = self.client.get("/api/suggest/", {"q": "Chicago"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {"suggestions": []})
+
+
 class ApiTests(SimpleTestCase):
     def setUp(self):
         self.client = APIClient()

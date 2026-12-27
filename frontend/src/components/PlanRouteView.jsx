@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
+  Autocomplete,
   Box,
   Button,
   CircularProgress,
@@ -22,6 +24,7 @@ import ScaleOutlinedIcon from "@mui/icons-material/ScaleOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { PageHeader } from "./ui.jsx";
+import { suggestPlaces } from "../api/client.js";
 
 const RISK_ROWS = [
   ["Wind", "<25 mph", "25–34", "35–44", "45–54", "≥55 mph"],
@@ -34,6 +37,92 @@ const LOAD_RULES = [
   "45–54 mph wind + load over 30,000 lb → No Travel",
   "35–44 mph wind + load over 40,000 lb → Severe",
 ];
+
+/**
+ * Location input with city suggestions as the user types (freeSolo, so
+ * free-typed text still submits exactly as before). Suggestions come from
+ * the backend /api/suggest/ proxy, debounced; any failure just means no
+ * dropdown, never a blocked form.
+ */
+function LocationField({ value, onChange, placeholder, iconColor }) {
+  const [options, setOptions] = useState([]);
+  const [loadingOptions, setLoadingOptions] = useState(false);
+  const focusedRef = useRef(false);
+
+  useEffect(() => {
+    const q = (value || "").trim();
+    if (!focusedRef.current || q.length < 2) {
+      setOptions([]);
+      return undefined;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoadingOptions(true);
+      const suggestions = await suggestPlaces(q, controller.signal);
+      if (!controller.signal.aborted) {
+        setOptions(suggestions);
+        setLoadingOptions(false);
+      }
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [value]);
+
+  return (
+    <Autocomplete
+      freeSolo
+      fullWidth
+      size="small"
+      options={options}
+      loading={loadingOptions}
+      filterOptions={(opts) => opts}
+      getOptionLabel={(option) => (typeof option === "string" ? option : option.label)}
+      isOptionEqualToValue={(option, val) =>
+        (typeof option === "string" ? option : option.label) ===
+        (typeof val === "string" ? val : val?.label)
+      }
+      value={value}
+      onChange={(_, selected) => {
+        if (selected == null) onChange("");
+        else onChange(typeof selected === "string" ? selected : selected.label);
+      }}
+      onInputChange={(_, input, reason) => {
+        if (reason === "input" || reason === "clear") onChange(input);
+      }}
+      onFocus={() => {
+        focusedRef.current = true;
+      }}
+      onBlur={() => {
+        focusedRef.current = false;
+      }}
+      noOptionsText={
+        (value || "").trim().length < 2 ? "Start typing a city name" : "No matching cities"
+      }
+      renderOption={(props, option) => (
+        <li {...props} key={option.label}>
+          <PlaceOutlinedIcon fontSize="small" color="primary" style={{ marginRight: 8 }} />
+          {option.label}
+        </li>
+      )}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          placeholder={placeholder}
+          InputProps={{
+            ...params.InputProps,
+            startAdornment: (
+              <InputAdornment position="start">
+                <PlaceOutlinedIcon fontSize="small" sx={{ color: iconColor }} />
+              </InputAdornment>
+            ),
+          }}
+        />
+      )}
+    />
+  );
+}
 
 function FieldLabel({ children }) {
   return (
@@ -76,36 +165,20 @@ export default function PlanRouteView({
           <Stack spacing={2}>
             <Box>
               <FieldLabel>Origin</FieldLabel>
-              <TextField
-                fullWidth
-                size="small"
+              <LocationField
                 value={origin}
-                onChange={(e) => onField("origin", e.target.value)}
-                placeholder="e.g. Chicago, IL"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <PlaceOutlinedIcon fontSize="small" color="primary" />
-                    </InputAdornment>
-                  ),
-                }}
+                onChange={(v) => onField("origin", v)}
+                placeholder="Start typing a city, e.g. Chicago"
+                iconColor="#0a5a6e"
               />
             </Box>
             <Box>
               <FieldLabel>Destination</FieldLabel>
-              <TextField
-                fullWidth
-                size="small"
+              <LocationField
                 value={destination}
-                onChange={(e) => onField("destination", e.target.value)}
-                placeholder="e.g. Denver, CO"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <PlaceOutlinedIcon fontSize="small" sx={{ color: "#d32f2f" }} />
-                    </InputAdornment>
-                  ),
-                }}
+                onChange={(v) => onField("destination", v)}
+                placeholder="Start typing a city, e.g. Denver"
+                iconColor="#d32f2f"
               />
             </Box>
             <Box>

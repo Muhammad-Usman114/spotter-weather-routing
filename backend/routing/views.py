@@ -5,12 +5,23 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from .planner import plan_trip
-from .services import UpstreamError
+from .services import UpstreamError, suggest_places
 
 
 @api_view(["GET"])
 def health(_request):
     return Response({"status": "ok", "service": "spotter-weather-routing"})
+
+
+@api_view(["GET"])
+def suggest(request):
+    """GET /api/suggest/?q=Chic — city autocomplete suggestions.
+
+    Always 200 with a (possibly empty) list: a suggestions failure must
+    never break typing or submitting the form.
+    """
+    q = request.query_params.get("q", "")
+    return Response({"suggestions": suggest_places(q)})
 
 
 class PlanRequestSerializer(serializers.Serializer):

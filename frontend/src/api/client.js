@@ -1,5 +1,25 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 
+/**
+ * City autocomplete suggestions. Never throws: on any failure it returns
+ * an empty list so typing and submitting the form are never blocked.
+ */
+export async function suggestPlaces(query, signal) {
+  const q = (query || "").trim();
+  if (q.length < 2) return [];
+  try {
+    const response = await fetch(
+      `${API_BASE}/api/suggest/?q=${encodeURIComponent(q)}`,
+      { signal }
+    );
+    if (!response.ok) return [];
+    const data = await response.json().catch(() => ({}));
+    return Array.isArray(data.suggestions) ? data.suggestions : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function planTrip(payload) {
   let response;
   try {

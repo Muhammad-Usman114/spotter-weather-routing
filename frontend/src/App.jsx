@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   Avatar,
   Box,
@@ -47,8 +47,8 @@ export default function App() {
   const [history, setHistory] = useState(loadHistory);
 
   const [form, setForm] = useState(() => ({
-    origin: "Chicago, IL",
-    destination: "Denver, CO",
+    origin: "",
+    destination: "",
     departure: defaultDepartureLocal(),
     loadWeight: 42000,
     spacing: loadSettings().defaultSpacing,
@@ -60,7 +60,6 @@ export default function App() {
   const [showHeat, setShowHeat] = useState(() => loadSettings().heatmapDefault);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const ranOnce = useRef(false);
 
   const navigate = useCallback((next) => {
     setView(next);
@@ -97,17 +96,6 @@ export default function App() {
     },
     [navigate]
   );
-
-  // Auto-run the Chicago -> Denver demo on first load so the hosted page is
-  // alive immediately and the dashboard shows one real trip. The user lands
-  // on the Dashboard; results are one click away in Route Comparison.
-  useEffect(() => {
-    if (!ranOnce.current) {
-      ranOnce.current = true;
-      runPlan(form, { goToComparison: false });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleField = (field, value) => setForm((f) => ({ ...f, [field]: value }));
 

@@ -93,6 +93,52 @@ def geocode(place: str) -> dict:
     return _cached(["geocode", place.strip().lower()], 24 * 3600, produce)
 
 
+def suggest_places(query: str, count: int = 5) -> list[dict]:
+    """City suggestions for autocomplete, via Open-Meteo geocoding.
+
+    Returns [] for short queries and on any upstream failure: suggestions
+    are a typing aid, so a failure must never break the form. Labels use
+    the same "Name, Admin1, Country" shape geocode() produces, so a
+    selected suggestion resolves cleanly when the plan is submitted.
+    """
+    q = (query or "").strip()
+    if len(q) < 2:
+        return []
+
+    def produce() -> list[dict]:
+        data = _get_json(
+            GEOCODING_URL, {"name": q, "count": count, "language": "en", "format": "json"}
+        )
+        results = (data or {}).get("results") or []
+        suggestions = []
+        seen = set()
+        for r in results:
+            if r.get("latitude") is None or r.get("longitude") is None:
+                continue
+            label = ", ".join(
+                p for p in [r.get("name"), r.get("admin1"), r.get("country")] if p
+            )
+            if not label or label.lower() in seen:
+                continue
+            seen.add(label.lower())
+            suggestions.append(
+                {
+                    "label": label,
+                    "name": r.get("name"),
+                    "admin1": r.get("admin1"),
+                    "country": r.get("country"),
+                    "lat": float(r["latitude"]),
+                    "lng": float(r["longitude"]),
+                }
+            )
+        return suggestions
+
+    try:
+        return _cached(["suggest", q.lower(), count], 24 * 3600, produce)
+    except UpstreamError:
+        return []
+
+
 # ------------------------------------------------------------------ routing
 def _osrm_route(coords: Sequence[Sequence[float]], alternatives: int = 0) -> list[dict]:
     path = ";".join(f"{c[0]},{c[1]}" for c in coords)
