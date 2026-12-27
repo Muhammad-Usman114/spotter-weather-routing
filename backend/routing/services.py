@@ -39,12 +39,19 @@ class UpstreamError(Exception):
 def _get_json(url: str, params: dict) -> object:
     full = f"{url}?{urllib.parse.urlencode(params)}"
     request = urllib.request.Request(full, headers={"User-Agent": "spotter-weather-routing/1.0"})
-    try:
-        with urllib.request.urlopen(request, timeout=settings.UPSTREAM_TIMEOUT_SECONDS) as resp:
-            return json.load(resp)
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        logger.warning("Upstream request failed for %s: %s", url, exc)
-        raise UpstreamError(f"Could not reach {urllib.parse.urlparse(url).netloc}. Please retry.") from exc
+    # One retry: a single slow or dropped upstream response should not fail
+    # the whole plan, especially on slower connections.
+    last_exc: Exception | None = None
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(request, timeout=settings.UPSTREAM_TIMEOUT_SECONDS) as resp:
+                return json.load(resp)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            last_exc = exc
+            logger.warning("Upstream request failed for %s (attempt %s): %s", url, attempt + 1, exc)
+    raise UpstreamError(
+        f"Could not reach {urllib.parse.urlparse(url).netloc}. Please retry."
+    ) from last_exc
 
 
 def _cached(key_parts: list, ttl: int, producer):
