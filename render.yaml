@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: spotter-weather-routing
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
